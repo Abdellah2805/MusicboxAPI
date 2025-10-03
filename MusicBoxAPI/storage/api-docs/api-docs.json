@@ -1,0 +1,736 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "MusicBox API",
+        "description": "API pour gérer une bibliothèque musicale (artistes, albums, chansons).",
+        "contact": {
+            "email": "contact@musicboxapi.com"
+        },
+        "license": {
+            "name": "Apache 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/v1/albums": {
+            "get": {
+                "tags": [
+                    "Albums"
+                ],
+                "summary": "Lister les albums",
+                "description": "Retourne une liste paginée d'albums avec option de filtre par année.",
+                "operationId": "getAlbumsList",
+                "parameters": [
+                    {
+                        "name": "annee",
+                        "in": "query",
+                        "description": "Filtrer par année de sortie.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Albums"
+                ],
+                "summary": "Créer un nouvel album",
+                "description": "Crée un nouvel album et retourne ses données.",
+                "operationId": "storeAlbum",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "titre",
+                                    "annee",
+                                    "artiste_id"
+                                ],
+                                "properties": {
+                                    "titre": {
+                                        "type": "string",
+                                        "example": "Bad"
+                                    },
+                                    "annee": {
+                                        "type": "integer",
+                                        "example": "1987"
+                                    },
+                                    "artiste_id": {
+                                        "description": "ID de l'artiste existant",
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Album créé avec succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/albums/{id}": {
+            "get": {
+                "tags": [
+                    "Albums"
+                ],
+                "summary": "Afficher un album",
+                "description": "Retourne les informations d'un album spécifique, y compris ses chansons (Eager Loading).",
+                "operationId": "getAlbumById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de l'album",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Albums"
+                ],
+                "summary": "Mettre à jour un album",
+                "description": "Met à jour un album existant et retourne ses nouvelles données.",
+                "operationId": "updateAlbum",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de l'album",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "titre": {
+                                        "type": "string",
+                                        "example": "Dangerous",
+                                        "nullable": true
+                                    },
+                                    "annee": {
+                                        "type": "integer",
+                                        "example": "1991",
+                                        "nullable": true
+                                    },
+                                    "artiste_id": {
+                                        "description": "ID de l'artiste existant",
+                                        "type": "integer",
+                                        "example": "1",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Albums"
+                ],
+                "summary": "Supprimer un album",
+                "description": "Supprime un album de la base de données.",
+                "operationId": "deleteAlbum",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de l'album",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Opération réussie (pas de contenu)"
+                    }
+                }
+            }
+        },
+        "/api/v1/albums/{id}/songs": {
+            "get": {
+                "tags": [
+                    "Albums"
+                ],
+                "summary": "Lister les chansons d'un album",
+                "description": "Retourne la liste paginée des chansons pour un album spécifique.",
+                "operationId": "getAlbumSongs",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de l'album",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/artists": {
+            "get": {
+                "tags": [
+                    "Artists"
+                ],
+                "summary": "Lister les artistes",
+                "description": "Retourne une liste paginée d'artistes avec option de filtre par genre musical.",
+                "operationId": "getArtistsList",
+                "parameters": [
+                    {
+                        "name": "genre",
+                        "in": "query",
+                        "description": "Filtrer par genre musical (ex: Rock, Pop, Jazz).",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Artists"
+                ],
+                "summary": "Créer un nouvel artiste",
+                "description": "Crée un nouvel artiste et retourne ses données.",
+                "operationId": "storeArtist",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom",
+                                    "genre",
+                                    "pays"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Billie Eilish"
+                                    },
+                                    "genre": {
+                                        "type": "string",
+                                        "example": "Pop"
+                                    },
+                                    "pays": {
+                                        "type": "string",
+                                        "example": "USA"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Artiste créé avec succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/artists/{id}": {
+            "get": {
+                "tags": [
+                    "Artists"
+                ],
+                "summary": "Afficher un artiste",
+                "description": "Retourne les informations d'un artiste spécifique, y compris ses albums (Eager Loading).",
+                "operationId": "getArtistById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de l'artiste",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Artists"
+                ],
+                "summary": "Mettre à jour un artiste",
+                "description": "Met à jour un artiste existant et retourne ses nouvelles données.",
+                "operationId": "updateArtist",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de l'artiste",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Billie Eilish Pirate Baird O'Connell",
+                                        "nullable": true
+                                    },
+                                    "genre": {
+                                        "type": "string",
+                                        "example": "Pop/Electro",
+                                        "nullable": true
+                                    },
+                                    "pays": {
+                                        "type": "string",
+                                        "example": "USA",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Artists"
+                ],
+                "summary": "Supprimer un artiste",
+                "description": "Supprime un artiste de la base de données.",
+                "operationId": "deleteArtist",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de l'artiste",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Opération réussie (pas de contenu)"
+                    }
+                }
+            }
+        },
+        "/api/v1/artists/{id}/albums": {
+            "get": {
+                "tags": [
+                    "Artists"
+                ],
+                "summary": "Lister les albums d'un artiste",
+                "description": "Retourne la liste paginée des albums pour un artiste spécifique.",
+                "operationId": "getArtistAlbums",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de l'artiste",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/songs": {
+            "get": {
+                "tags": [
+                    "Songs"
+                ],
+                "summary": "Lister les chansons",
+                "description": "Retourne une liste paginée de chansons, avec option de filtre par durée minimale.",
+                "operationId": "getSongsList",
+                "parameters": [
+                    {
+                        "name": "duree",
+                        "in": "query",
+                        "description": "Filtrer par durée minimale (en secondes).",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Songs"
+                ],
+                "summary": "Créer une nouvelle chanson",
+                "description": "Crée une nouvelle chanson et retourne ses données.",
+                "operationId": "storeSong",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "titre",
+                                    "duree",
+                                    "album_id"
+                                ],
+                                "properties": {
+                                    "titre": {
+                                        "type": "string",
+                                        "example": "Billie Jean"
+                                    },
+                                    "duree": {
+                                        "description": "Durée en secondes",
+                                        "type": "integer",
+                                        "example": "294"
+                                    },
+                                    "album_id": {
+                                        "description": "ID de l'album existant",
+                                        "type": "integer",
+                                        "example": "2"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Chanson créée avec succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/songs/{id}": {
+            "get": {
+                "tags": [
+                    "Songs"
+                ],
+                "summary": "Afficher une chanson",
+                "description": "Retourne les informations d'une chanson spécifique, y compris son album et artiste.",
+                "operationId": "getSongById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la chanson",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Songs"
+                ],
+                "summary": "Mettre à jour une chanson",
+                "description": "Met à jour une chanson existante et retourne ses nouvelles données.",
+                "operationId": "updateSong",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la chanson",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "titre": {
+                                        "type": "string",
+                                        "example": "Beat It",
+                                        "nullable": true
+                                    },
+                                    "duree": {
+                                        "description": "Durée en secondes",
+                                        "type": "integer",
+                                        "example": "258",
+                                        "nullable": true
+                                    },
+                                    "album_id": {
+                                        "description": "ID de l'album existant",
+                                        "type": "integer",
+                                        "example": "2",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Songs"
+                ],
+                "summary": "Supprimer une chanson",
+                "description": "Supprime une chanson de la base de données.",
+                "operationId": "deleteSong",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la chanson",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Opération réussie (pas de contenu)"
+                    }
+                }
+            }
+        },
+        "/api/v1/songs/search": {
+            "get": {
+                "tags": [
+                    "Songs"
+                ],
+                "summary": "Rechercher des chansons",
+                "description": "Recherche des chansons par titre ou par nom d'artiste. L'artiste est chargé via les relations.",
+                "operationId": "searchSongs",
+                "parameters": [
+                    {
+                        "name": "titre",
+                        "in": "query",
+                        "description": "Rechercher par titre de chanson.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "artiste",
+                        "in": "query",
+                        "description": "Rechercher par nom d'artiste.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Opération réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Albums",
+            "description": "Endpoints pour la gestion des albums"
+        },
+        {
+            "name": "Artists",
+            "description": "Endpoints pour la gestion des artistes"
+        },
+        {
+            "name": "Songs",
+            "description": "Endpoints pour la gestion des chansons"
+        }
+    ]
+}
